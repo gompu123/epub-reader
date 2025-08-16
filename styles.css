@@ -59,7 +59,7 @@ h1 { font-size: 18px; margin: 0; font-weight: 600; }
   border-radius: 6px;
   cursor: pointer;
 }
-#themeSelect, #fontSelect {
+#themeSelect, #fontSelect, #langSelect {
   background: var(--panel);
   border: 1px solid var(--border);
   color: var(--text);

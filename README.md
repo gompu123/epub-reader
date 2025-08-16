@@ -10,6 +10,7 @@ Features
 - Themes: Dark, Sepia, and Light themes affecting both UI and content.
 - Fonts: Choose Publisher (default), Serif, Sans-serif, Dyslexic-friendly, or Monospace.
 - Custom Fonts: Add your own `.ttf/.otf/.woff/.woff2` and apply it.
+- Translations: UI available in English and Korean; language selector with persistence.
 - Persistence: Remembers your place and preferences per file using `localStorage`.
 
 Quick Start
@@ -19,6 +20,7 @@ Quick Start
 4) Toggle Page/Scroll; in Page mode use Prev/Next (or TOC) to turn pages.
 5) Adjust line-height (LH-/LH+), margins (M-/M+), Font (Publisher/Serif/Sans/etc.), and Theme.
 6) Use “Add Font” to load a custom font; it appears under the Font menu (Custom group) and persists for future sessions.
+7) Set Language to English or 한국어 from the toolbar.
 
 Notes
 - Browser requirement: The ZIP reader uses the Compression Streams API (`DecompressionStream('deflate-raw')`). If unavailable, opening deflated EPUBs will fail with a clear error. Try a current Chromium-based browser.
@@ -42,3 +44,4 @@ Validation (how to verify)
 - Custom Fonts: Click “Add Font”, pick a font file. Expect it to appear in the Font menu, apply correctly to content, and re-paginate.
 - Themes: Switch between Dark/Sepia/Light. Expect both UI and content background/foreground/link colors to update.
 - Persistence: Reload the page, reopen the same EPUB. Expect it to restore theme/pagination preferences and resume at the saved page within the last-read chapter.
+- Translations: Switch Language. Expect all UI labels to update immediately and persist across reloads.

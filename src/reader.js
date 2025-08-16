@@ -1,4 +1,5 @@
 import { openEpubFromFile, prepareChapterHtml, joinPath } from './epub.js';
+import { t, setLanguage, getLanguage } from './i18n.js';
 
 // UI elements
 const fileInput = document.getElementById('fileInput');
@@ -18,6 +19,13 @@ const themeSelect = document.getElementById('themeSelect');
 const fontSelect = document.getElementById('fontSelect');
 const fontFile = document.getElementById('fontFile');
 const paginationToggle = document.getElementById('paginationToggle');
+const appTitle = document.getElementById('appTitle');
+const openLabel = document.getElementById('openLabel');
+const themeLabel = document.getElementById('themeLabel');
+const fontLabel = document.getElementById('fontLabel');
+const addFontLabel = document.getElementById('addFontLabel');
+const footerSupport = document.getElementById('footerSupport');
+const langSelect = document.getElementById('langSelect');
 
 // Reader state and preferences
 let state = {
@@ -45,6 +53,8 @@ fileInput.addEventListener('change', async (e) => {
     state.book = await openEpubFromFile(file);
     state.bookId = computeBookId(file);
     restorePreferences();
+    if (langSelect) langSelect.value = getLanguage();
+    applyUiTranslations();
     restoreCustomFonts();
     buildToc(state.book);
     const saved = loadPosition();
@@ -59,7 +69,7 @@ fileInput.addEventListener('change', async (e) => {
     await renderChapter();
     updateNav();
   } catch (err) {
-    alert('Failed to open EPUB: ' + (err?.message || err));
+    alert(t('error.openFailed') + ': ' + (err?.message || err));
     console.error(err);
   } finally {
     setBusy(false);
@@ -114,6 +124,7 @@ fontFile?.addEventListener('change', async (e) => {
   e.target.value = '';
 });
 paginationToggle?.addEventListener('click', () => togglePagination());
+langSelect?.addEventListener('change', (e) => changeLanguage(e.target.value));
 
 function changeFontScale(delta) {
   state.fontScale = Math.min(200, Math.max(70, state.fontScale + delta));
@@ -157,7 +168,7 @@ function setTheme(theme) {
 
 function togglePagination() {
   state.paginated = !state.paginated;
-  if (paginationToggle) paginationToggle.textContent = state.paginated ? 'Page' : 'Scroll';
+  if (paginationToggle) paginationToggle.textContent = state.paginated ? t('btn.pagination.page') : t('btn.pagination.scroll');
   renderChapter();
   savePreferences();
 }
@@ -181,8 +192,8 @@ function updateNav() {
   if (!state.book) return;
   prevBtn.disabled = state.chapterIndex <= 0;
   nextBtn.disabled = state.chapterIndex >= state.book.spineLength - 1;
-  const pageInfo = state._pageCount && state.paginated ? `Page ${Math.min(state.pageIndex + 1, state._pageCount)} of ${state._pageCount} • ` : '';
-  positionEl.textContent = `${pageInfo}Chapter ${state.chapterIndex + 1} of ${state.book.spineLength}`;
+  const pagePart = state._pageCount && state.paginated ? t('position.page', { n: Math.min(state.pageIndex + 1, state._pageCount), total: state._pageCount }) + ' • ' : '';
+  positionEl.textContent = `${pagePart}${t('position.chapter', { n: state.chapterIndex + 1, total: state.book.spineLength })}`;
 }
 
 async function renderChapter(targetHref) {
@@ -597,6 +608,56 @@ function hashString(s) {
   let h = 0;
   for (let i = 0; i < s.length; i++) h = (Math.imul(31, h) + s.charCodeAt(i)) | 0;
   return Math.abs(h).toString(36);
+}
+
+// Language / i18n
+function applyUiTranslations() {
+  if (appTitle) appTitle.textContent = t('app.title');
+  if (openLabel) openLabel.textContent = t('btn.open');
+  if (tocToggle) tocToggle.textContent = t('btn.toc');
+  if (paginationToggle) paginationToggle.textContent = state.paginated ? t('btn.pagination.page') : t('btn.pagination.scroll');
+  if (themeLabel) themeLabel.textContent = t('label.theme');
+  if (fontLabel) fontLabel.textContent = t('label.font');
+  if (addFontLabel) addFontLabel.textContent = t('label.addFont');
+  if (footerSupport) footerSupport.textContent = t('footer.support');
+  // Theme options
+  if (themeSelect) {
+    for (const opt of themeSelect.options) {
+      if (opt.value === 'dark') opt.textContent = t('theme.dark');
+      if (opt.value === 'sepia') opt.textContent = t('theme.sepia');
+      if (opt.value === 'light') opt.textContent = t('theme.light');
+    }
+  }
+  // Font options (built-in only; custom keep names)
+  if (fontSelect) {
+    for (const opt of fontSelect.querySelectorAll('option')) {
+      if (opt.value === 'publisher') opt.textContent = t('font.publisher');
+      if (opt.value === 'serif') opt.textContent = t('font.serif');
+      if (opt.value === 'sans') opt.textContent = t('font.sans');
+      if (opt.value === 'dyslexic') opt.textContent = t('font.dyslexic');
+      if (opt.value === 'mono') opt.textContent = t('font.mono');
+    }
+  }
+  // Language label and options
+  if (langSelect) {
+    const lbl = document.getElementById('langLabel');
+    if (lbl) lbl.textContent = t('label.language');
+    for (const opt of langSelect.options) {
+      if (opt.value === 'en') opt.textContent = t('lang.en');
+      if (opt.value === 'ko') opt.textContent = t('lang.ko');
+    }
+  }
+  // Prev/Next button labels
+  if (prevBtn) prevBtn.textContent = t('btn.prev');
+  if (nextBtn) nextBtn.textContent = t('btn.next');
+}
+
+function changeLanguage(lang) {
+  setLanguage(lang);
+  if (langSelect) langSelect.value = lang;
+  applyUiTranslations();
+  // Also update current position display and pagination toggle
+  updateNav();
 }
 
 // (duplicate helpers removed)

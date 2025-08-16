@@ -8,15 +8,15 @@
   </head>
   <body>
     <header class="app-header">
-      <h1>EPUB Reader</h1>
+      <h1 id="appTitle">EPUB Reader</h1>
       <div class="controls">
-        <label class="file-label" for="fileInput">Open EPUB</label>
+        <label class="file-label" for="fileInput" id="openLabel">Open EPUB</label>
         <input id="fileInput" type="file" accept=".epub,application/epub+zip" />
         <div class="spacer"></div>
         <button id="tocToggle" aria-expanded="false" aria-controls="tocPanel">TOC</button>
         <button id="paginationToggle" title="Toggle pagination" aria-label="Toggle pagination">Page</button>
         <label class="select-label">
-          Theme
+          <span id="themeLabel">Theme</span>
           <select id="themeSelect" aria-label="Theme">
             <option value="dark" selected>Dark</option>
             <option value="sepia">Sepia</option>
@@ -24,7 +24,7 @@
           </select>
         </label>
         <label class="select-label">
-          Font
+          <span id="fontLabel">Font</span>
           <select id="fontSelect" aria-label="Font family">
             <option value="publisher" selected>Publisher</option>
             <option value="serif">Serif</option>
@@ -33,8 +33,15 @@
             <option value="mono">Monospace</option>
           </select>
         </label>
-        <label class="file-label" for="fontFile">Add Font</label>
+        <label class="file-label" id="addFontLabel" for="fontFile">Add Font</label>
         <input id="fontFile" type="file" accept=".woff2,.woff,.ttf,.otf,application/font-woff,application/font-woff2,application/x-font-ttf,font/ttf,font/otf" />
+        <label class="select-label">
+          <span id="langLabel">Language</span>
+          <select id="langSelect" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ko">한국어</option>
+          </select>
+        </label>
         <button id="decreaseLine" title="Decrease line height" aria-label="Decrease line height">LH-</button>
         <button id="increaseLine" title="Increase line height" aria-label="Increase line height">LH+</button>
         <button id="decreaseMargin" title="Decrease page margin" aria-label="Decrease page margin">M-</button>
@@ -56,7 +63,7 @@
     </main>
 
     <footer class="app-footer">
-      <small>Supports EPUB 2.0 & 3.x (reflowable and basic fixed-layout)</small>
+      <small id="footerSupport">Supports EPUB 2.0 & 3.x (reflowable and basic fixed-layout)</small>
     </footer>
 
     <script type="module" src="src/reader.js"></script>
