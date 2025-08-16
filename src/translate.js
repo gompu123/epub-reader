@@ -72,7 +72,7 @@ export class GlossaryTranslator {
 
 /** Translate a document using a provider. Returns summary. */
 export async function translateDocument(doc, options) {
-  const { glossary, provider, targetLang, openai, gemini, batchSize = 40, minLen = 1, aiGranularity = 'paragraphs' } = options || {};
+  const { glossary, provider, targetLang, openai, gemini, batchSize = 40, minLen = 1 } = options || {};
   // Glossary path
   if (provider === 'glossary' || (provider == null && glossary)) {
     const gt = new GlossaryTranslator(glossary);
@@ -82,17 +82,7 @@ export async function translateDocument(doc, options) {
   if (provider === 'openai' || provider === 'gemini') {
     const lang = targetLang || 'en';
     let changed = 0;
-    if (aiGranularity === 'document') {
-      const html = (doc.body || doc).innerHTML;
-      const out = await translateHtmlChunks([html], { provider, lang, openai, gemini });
-      if (out && out[0] && out[0] !== html) {
-        const sanitized = sanitizeHtml(out[0]);
-        (doc.body || doc).innerHTML = sanitized;
-        changed++;
-      }
-      return { changed };
-    }
-    // paragraphs mode
+    // paragraphs mode (forced)
     const blocks = Array.from((doc.body || doc).querySelectorAll('p, h1, h2, h3, h4, h5, h6, li, blockquote, figcaption, dt, dd'));
     const htmls = blocks.map(el => el.innerHTML);
     // Batch the blocks to avoid huge single request
