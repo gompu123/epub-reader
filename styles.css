@@ -59,7 +59,7 @@ h1 { font-size: 18px; margin: 0; font-weight: 600; }
   border-radius: 6px;
   cursor: pointer;
 }
-#themeSelect, #fontSelect, #langSelect {
+#themeSelect, #fontSelect, #langSelect, #contentLangSelect {
   background: var(--panel);
   border: 1px solid var(--border);
   color: var(--text);
@@ -67,7 +67,14 @@ h1 { font-size: 18px; margin: 0; font-weight: 600; }
   padding: 6px 8px;
 }
 .select-label { display: inline-flex; align-items: center; gap: 6px; }
-#fileInput, #fontFile { display: none; }
+#fileInput, #fontFile, #glossaryFile { display: none; }
+input[type="text"], input[type="password"] {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 6px;
+  padding: 6px 8px;
+}
 button {
   color: var(--text);
   background: var(--panel);

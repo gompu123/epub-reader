@@ -29,6 +29,16 @@ const locales = {
     'lang.en': 'English',
     'lang.ko': 'Korean',
     'label.addFont': 'Add Font',
+    'label.translateEnable': 'Translate Content',
+    'label.contentLang': 'Content Language',
+    'label.glossary': 'Load Glossary',
+    'label.provider': 'Provider',
+    'provider.glossary': 'Glossary Only',
+    'provider.openai': 'OpenAI (gpt-5-nano)',
+    'provider.gemini': 'Gemini (2.5-flash-lite)',
+    'label.openaiKey': 'OpenAI API Key',
+    'label.openaiBase': 'OpenAI Base URL',
+    'label.geminiKey': 'Gemini API Key',
     'toc.title': 'Table of contents',
     'footer.support': 'Supports EPUB 2.0 & 3.x (reflowable and basic fixed-layout)',
     'position.chapter': 'Chapter {n} of {total}',
@@ -63,6 +73,16 @@ const locales = {
     'lang.en': '영어',
     'lang.ko': '한국어',
     'label.addFont': '글꼴 추가',
+    'label.translateEnable': '콘텐츠 번역',
+    'label.contentLang': '콘텐츠 언어',
+    'label.glossary': '용어집 불러오기',
+    'label.provider': '번역 제공자',
+    'provider.glossary': '용어집만',
+    'provider.openai': '오픈AI (gpt-5-nano)',
+    'provider.gemini': '지멤니 (2.5-flash-lite)',
+    'label.openaiKey': '오픈AI API 키',
+    'label.openaiBase': '오픈AI 기본 URL',
+    'label.geminiKey': '지멤니 API 키',
     'toc.title': '목차',
     'footer.support': 'EPUB 2.0 & 3.x 지원 (리플로어블 및 기본 고정 레이아웃)',
     'position.chapter': '{total}장 중 {n}장',
@@ -99,4 +119,3 @@ export function t(key, vars) {
 export function availableLanguages() {
   return Object.keys(locales);
 }
-

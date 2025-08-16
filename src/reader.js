@@ -1,5 +1,6 @@
 import { openEpubFromFile, prepareChapterHtml, joinPath } from './epub.js';
 import { t, setLanguage, getLanguage } from './i18n.js';
+import { translateDocument } from './translate.js';
 
 // UI elements
 const fileInput = document.getElementById('fileInput');
@@ -26,6 +27,15 @@ const fontLabel = document.getElementById('fontLabel');
 const addFontLabel = document.getElementById('addFontLabel');
 const footerSupport = document.getElementById('footerSupport');
 const langSelect = document.getElementById('langSelect');
+const contentLangSelect = document.getElementById('contentLangSelect');
+const translateToggle = document.getElementById('translateToggle');
+const translateToggleLabel = document.getElementById('translateToggleLabel');
+const glossaryLabel = document.getElementById('glossaryLabel');
+const glossaryFile = document.getElementById('glossaryFile');
+const providerSelect = document.getElementById('providerSelect');
+const openaiKeyInput = document.getElementById('openaiKey');
+const openaiBaseInput = document.getElementById('openaiBase');
+const geminiKeyInput = document.getElementById('geminiKey');
 
 // Reader state and preferences
 let state = {
@@ -42,6 +52,16 @@ let state = {
   _pendingFragment: null,
   bookId: null,
   customFonts: {}, // id -> { id, name, dataUrl, cssFamily }
+  // Translation
+  translateEnabled: false,
+  contentLang: 'auto',
+  glossary: null,
+  provider: 'glossary',
+  openaiKey: '',
+  openaiBase: 'https://api.openai.com',
+  openaiModel: 'gpt-5-nano',
+  geminiKey: '',
+  geminiModel: 'gemini-2.5-flash-lite',
 };
 
 fileInput.addEventListener('change', async (e) => {
@@ -125,6 +145,38 @@ fontFile?.addEventListener('change', async (e) => {
 });
 paginationToggle?.addEventListener('click', () => togglePagination());
 langSelect?.addEventListener('change', (e) => changeLanguage(e.target.value));
+contentLangSelect?.addEventListener('change', async (e) => { setContentLang(e.target.value); if (state.translateEnabled) await rerenderForTranslation(); });
+translateToggle?.addEventListener('change', async (e) => { await toggleTranslate(e.target.checked); });
+glossaryFile?.addEventListener('change', async (e) => {
+  const file = /** @type {HTMLInputElement} */(e.target).files?.[0];
+  if (!file) return;
+  try {
+    const text = await file.text();
+    const json = JSON.parse(text);
+    state.glossary = json;
+    savePreferences();
+    if (state.translateEnabled) await translateCurrentDoc();
+  } catch (err) {
+    alert('Invalid glossary JSON: ' + (err?.message || err));
+  } finally {
+    e.target.value = '';
+  }
+});
+providerSelect?.addEventListener('change', async (e) => { state.provider = e.target.value; savePreferences(); applyUiTranslations(); if (state.translateEnabled) await rerenderForTranslation(); });
+openaiKeyInput?.addEventListener('input', (e) => { state.openaiKey = e.target.value; savePreferences(); });
+openaiBaseInput?.addEventListener('input', (e) => { state.openaiBase = e.target.value; savePreferences(); });
+geminiKeyInput?.addEventListener('input', (e) => { state.geminiKey = e.target.value; savePreferences(); });
+
+// Initial i18n setup on page load
+const _prefs = loadPrefs() || {};
+if (langSelect) langSelect.value = getLanguage();
+if (contentLangSelect) contentLangSelect.value = _prefs.contentLang || 'auto';
+if (translateToggle) translateToggle.checked = _prefs.translateEnabled || false;
+if (providerSelect) providerSelect.value = _prefs.provider || 'glossary';
+if (openaiKeyInput) openaiKeyInput.value = _prefs.openaiKey || '';
+if (openaiBaseInput) openaiBaseInput.value = _prefs.openaiBase || 'https://api.openai.com';
+if (geminiKeyInput) geminiKeyInput.value = _prefs.geminiKey || '';
+applyUiTranslations();
 
 function changeFontScale(delta) {
   state.fontScale = Math.min(200, Math.max(70, state.fontScale + delta));
@@ -173,10 +225,25 @@ function togglePagination() {
   savePreferences();
 }
 
+function setContentLang(lang) {
+  state.contentLang = lang;
+  savePreferences();
+}
+
+async function toggleTranslate(on) {
+  state.translateEnabled = !!on;
+  savePreferences();
+  // Always rerender to ensure translation operates on original text
+  await rerenderForTranslation();
+}
+
 function resetState() {
   state = { book: null, chapterIndex: 0, fontScale: 100, lineHeight: 170, pageMargin: 24, theme: 'dark', paginated: true, pageIndex: 0, _pageCount: 0, _pendingFragment: null, bookId: null };
   state.fontFamily = 'publisher';
   state.customFonts = {};
+  state.translateEnabled = false;
+  state.contentLang = 'auto';
+  state.glossary = null;
   iframe.srcdoc = '';
   positionEl.textContent = '—';
   tocPanel.innerHTML = '';
@@ -252,6 +319,8 @@ async function renderChapter(targetHref) {
       savePosition();
     }
     updateNav();
+    // Apply content translation after initial layout
+    if (state.translateEnabled) translateCurrentDoc();
   };
 }
 
@@ -411,6 +480,26 @@ function recalcPagination() {
   updateNav();
 }
 
+async function translateCurrentDoc() {
+  const doc = iframe.contentDocument;
+  if (!doc) return;
+  try {
+    const provider = state.provider || 'glossary';
+    const targetLang = state.contentLang && state.contentLang !== 'auto' ? state.contentLang : getLanguage();
+    const options = { provider, targetLang, glossary: state.glossary, aiGranularity: 'paragraphs' };
+    if (provider === 'openai') options.openai = { apiKey: state.openaiKey, baseUrl: state.openaiBase, model: state.openaiModel };
+    if (provider === 'gemini') options.gemini = { apiKey: state.geminiKey, model: state.geminiModel };
+    await translateDocument(doc, options);
+  } catch (e) {
+    console.warn('Translate failed:', e);
+  }
+}
+
+async function rerenderForTranslation() {
+  // Re-render current chapter; renderChapter will apply translation if enabled
+  await renderChapter();
+}
+
 function computePageCount() {
   const doc = iframe.contentDocument;
   if (!doc || !state.paginated) return 0;
@@ -503,7 +592,7 @@ function loadPosition() {
 }
 
 function savePreferences() {
-  const prefs = { theme: state.theme, fontScale: state.fontScale, lineHeight: state.lineHeight, pageMargin: state.pageMargin, paginated: state.paginated, fontFamily: state.fontFamily };
+  const prefs = { theme: state.theme, fontScale: state.fontScale, lineHeight: state.lineHeight, pageMargin: state.pageMargin, paginated: state.paginated, fontFamily: state.fontFamily, translateEnabled: state.translateEnabled, contentLang: state.contentLang };
   try { localStorage.setItem(prefsKey(), JSON.stringify(prefs)); } catch {}
 }
 
@@ -518,7 +607,13 @@ function restorePreferences() {
     state.pageMargin = p.pageMargin ?? state.pageMargin;
     state.paginated = p.paginated ?? state.paginated; if (paginationToggle) paginationToggle.textContent = state.paginated ? 'Page' : 'Scroll';
     state.fontFamily = p.fontFamily || state.fontFamily; if (fontSelect) fontSelect.value = state.fontFamily;
+    state.translateEnabled = p.translateEnabled ?? state.translateEnabled; if (translateToggle) translateToggle.checked = state.translateEnabled;
+    state.contentLang = p.contentLang || state.contentLang; if (contentLangSelect) contentLangSelect.value = state.contentLang;
   } catch {}
+}
+
+function loadPrefs() {
+  try { const raw = localStorage.getItem(prefsKey()); return raw ? JSON.parse(raw) : null; } catch { return null; }
 }
 
 // Re-paginate on host resize
@@ -619,6 +714,22 @@ function applyUiTranslations() {
   if (themeLabel) themeLabel.textContent = t('label.theme');
   if (fontLabel) fontLabel.textContent = t('label.font');
   if (addFontLabel) addFontLabel.textContent = t('label.addFont');
+  if (translateToggleLabel) translateToggleLabel.textContent = t('label.translateEnable');
+  const cl = document.getElementById('contentLangLabel');
+  if (cl) cl.textContent = t('label.contentLang');
+  if (glossaryLabel) glossaryLabel.textContent = t('label.glossary');
+  const providerLabel = document.getElementById('providerLabel');
+  if (providerLabel) providerLabel.textContent = t('label.provider');
+  if (providerSelect) {
+    for (const opt of providerSelect.options) {
+      if (opt.value === 'glossary') opt.textContent = t('provider.glossary');
+      if (opt.value === 'openai') opt.textContent = t('provider.openai');
+      if (opt.value === 'gemini') opt.textContent = t('provider.gemini');
+    }
+  }
+  const oaiKeyLabel = document.getElementById('openaiKeyLabel'); if (oaiKeyLabel) oaiKeyLabel.textContent = t('label.openaiKey');
+  const oaiBaseLabel = document.getElementById('openaiBaseLabel'); if (oaiBaseLabel) oaiBaseLabel.textContent = t('label.openaiBase');
+  const gemKeyLabel = document.getElementById('geminiKeyLabel'); if (gemKeyLabel) gemKeyLabel.textContent = t('label.geminiKey');
   if (footerSupport) footerSupport.textContent = t('footer.support');
   // Theme options
   if (themeSelect) {

@@ -36,6 +36,45 @@
         <label class="file-label" id="addFontLabel" for="fontFile">Add Font</label>
         <input id="fontFile" type="file" accept=".woff2,.woff,.ttf,.otf,application/font-woff,application/font-woff2,application/x-font-ttf,font/ttf,font/otf" />
         <label class="select-label">
+          <span id="contentLangLabel">Content Language</span>
+          <select id="contentLangSelect" aria-label="Content language">
+            <option value="auto" selected>Auto</option>
+            <option value="en">English</option>
+            <option value="ko">한국어</option>
+            <option value="es">Español</option>
+            <option value="fr">Français</option>
+            <option value="de">Deutsch</option>
+            <option value="ja">日本語</option>
+            <option value="zh">中文</option>
+          </select>
+        </label>
+        <label class="select-label">
+          <span id="providerLabel">Provider</span>
+          <select id="providerSelect" aria-label="Translation provider">
+            <option value="glossary" selected>Glossary Only</option>
+            <option value="openai">OpenAI (gpt-5-nano)</option>
+            <option value="gemini">Gemini (2.5-flash-lite)</option>
+          </select>
+        </label>
+        <label class="select-label">
+          <input id="translateToggle" type="checkbox" />
+          <span id="translateToggleLabel">Translate Content</span>
+        </label>
+        <label class="file-label" id="glossaryLabel" for="glossaryFile">Load Glossary</label>
+        <input id="glossaryFile" type="file" accept="application/json,.json" />
+        <label class="select-label">
+          <span id="openaiKeyLabel">OpenAI API Key</span>
+          <input id="openaiKey" type="password" placeholder="sk-..." />
+        </label>
+        <label class="select-label">
+          <span id="openaiBaseLabel">OpenAI Base URL</span>
+          <input id="openaiBase" type="text" placeholder="https://api.openai.com" />
+        </label>
+        <label class="select-label">
+          <span id="geminiKeyLabel">Gemini API Key</span>
+          <input id="geminiKey" type="password" placeholder="AIza..." />
+        </label>
+        <label class="select-label">
           <span id="langLabel">Language</span>
           <select id="langSelect" aria-label="Language">
             <option value="en">English</option>
