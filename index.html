@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EPUB Reader</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <h1>EPUB Reader</h1>
+      <div class="controls">
+        <label class="file-label" for="fileInput">Open EPUB</label>
+        <input id="fileInput" type="file" accept=".epub,application/epub+zip" />
+        <div class="spacer"></div>
+        <button id="tocToggle" aria-expanded="false" aria-controls="tocPanel">TOC</button>
+        <button id="paginationToggle" title="Toggle pagination" aria-label="Toggle pagination">Page</button>
+        <label class="select-label">
+          Theme
+          <select id="themeSelect" aria-label="Theme">
+            <option value="dark" selected>Dark</option>
+            <option value="sepia">Sepia</option>
+            <option value="light">Light</option>
+          </select>
+        </label>
+        <label class="select-label">
+          Font
+          <select id="fontSelect" aria-label="Font family">
+            <option value="publisher" selected>Publisher</option>
+            <option value="serif">Serif</option>
+            <option value="sans">Sans-serif</option>
+            <option value="dyslexic">Dyslexic-friendly</option>
+            <option value="mono">Monospace</option>
+          </select>
+        </label>
+        <label class="file-label" for="fontFile">Add Font</label>
+        <input id="fontFile" type="file" accept=".woff2,.woff,.ttf,.otf,application/font-woff,application/font-woff2,application/x-font-ttf,font/ttf,font/otf" />
+        <button id="decreaseLine" title="Decrease line height" aria-label="Decrease line height">LH-</button>
+        <button id="increaseLine" title="Increase line height" aria-label="Increase line height">LH+</button>
+        <button id="decreaseMargin" title="Decrease page margin" aria-label="Decrease page margin">M-</button>
+        <button id="increaseMargin" title="Increase page margin" aria-label="Increase page margin">M+</button>
+        <button id="decreaseFont" title="Decrease font size" aria-label="Decrease font size">A-</button>
+        <button id="increaseFont" title="Increase font size" aria-label="Increase font size">A+</button>
+      </div>
+    </header>
+    <main class="layout">
+      <aside id="tocPanel" class="toc" hidden aria-label="Table of contents"></aside>
+      <section class="reader">
+        <div class="nav">
+          <button id="prevBtn" disabled aria-label="Previous">◀ Prev</button>
+          <div id="position" class="position">—</div>
+          <button id="nextBtn" disabled aria-label="Next">Next ▶</button>
+        </div>
+        <iframe id="page" class="page" sandbox="allow-same-origin"></iframe>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <small>Supports EPUB 2.0 & 3.x (reflowable and basic fixed-layout)</small>
+    </footer>
+
+    <script type="module" src="src/reader.js"></script>
+  </body>
+  </html>
