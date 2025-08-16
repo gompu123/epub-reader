@@ -7,7 +7,7 @@ async function fetchJson(url, opts) {
   return res.json();
 }
 
-export async function translateWithOpenAI(texts, targetLang, apiKey, baseUrl = 'https://api.openai.com', model = 'gpt-5-nano', contentType = 'text') {
+export async function translateWithOpenAI(texts, targetLang, apiKey, baseUrl = 'https://api.openai.com', model = 'gpt-5-mini', contentType = 'text') {
   if (!apiKey) throw new Error('Missing OpenAI API key');
   const unit = contentType === 'html' ? 'HTML fragments' : 'sentences';
   const system = `You are a translation engine. Translate the given JSON array of ${unit} to ${targetLang}. Preserve all HTML tags/attributes when present; only translate human-readable text. Respond strictly in JSON matching the provided schema.`;

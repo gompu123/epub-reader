@@ -59,7 +59,7 @@ let state = {
   provider: 'glossary',
   openaiKey: '',
   openaiBase: 'https://api.openai.com',
-  openaiModel: 'gpt-5-nano',
+  openaiModel: 'gpt-5-mini',
   geminiKey: '',
   geminiModel: 'gemini-2.5-flash-lite',
 };
