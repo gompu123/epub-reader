@@ -35,7 +35,6 @@ const glossaryFile = document.getElementById('glossaryFile');
 const providerSelect = document.getElementById('providerSelect');
 const openaiKeyInput = document.getElementById('openaiKey');
 const openaiBaseInput = document.getElementById('openaiBase');
-const geminiKeyInput = document.getElementById('geminiKey');
 
 // Reader state and preferences
 let state = {
@@ -60,8 +59,6 @@ let state = {
   openaiKey: '',
   openaiBase: 'https://api.openai.com',
   openaiModel: 'gpt-5-mini',
-  geminiKey: '',
-  geminiModel: 'gemini-2.5-flash-lite',
 };
 
 fileInput.addEventListener('change', async (e) => {
@@ -165,7 +162,6 @@ glossaryFile?.addEventListener('change', async (e) => {
 providerSelect?.addEventListener('change', async (e) => { state.provider = e.target.value; savePreferences(); applyUiTranslations(); if (state.translateEnabled) await rerenderForTranslation(); });
 openaiKeyInput?.addEventListener('input', (e) => { state.openaiKey = e.target.value; savePreferences(); });
 openaiBaseInput?.addEventListener('input', (e) => { state.openaiBase = e.target.value; savePreferences(); });
-geminiKeyInput?.addEventListener('input', (e) => { state.geminiKey = e.target.value; savePreferences(); });
 
 // Initial i18n setup on page load
 const _prefs = loadPrefs() || {};
@@ -175,7 +171,6 @@ if (translateToggle) translateToggle.checked = _prefs.translateEnabled || false;
 if (providerSelect) providerSelect.value = _prefs.provider || 'glossary';
 if (openaiKeyInput) openaiKeyInput.value = _prefs.openaiKey || '';
 if (openaiBaseInput) openaiBaseInput.value = _prefs.openaiBase || 'https://api.openai.com';
-if (geminiKeyInput) geminiKeyInput.value = _prefs.geminiKey || '';
 applyUiTranslations();
 
 function changeFontScale(delta) {
@@ -488,7 +483,6 @@ async function translateCurrentDoc() {
     const targetLang = state.contentLang && state.contentLang !== 'auto' ? state.contentLang : getLanguage();
     const options = { provider, targetLang, glossary: state.glossary, aiGranularity: 'paragraphs' };
     if (provider === 'openai') options.openai = { apiKey: state.openaiKey, baseUrl: state.openaiBase, model: state.openaiModel };
-    if (provider === 'gemini') options.gemini = { apiKey: state.geminiKey, model: state.geminiModel };
     await translateDocument(doc, options);
   } catch (e) {
     console.warn('Translate failed:', e);

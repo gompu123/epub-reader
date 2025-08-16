@@ -72,14 +72,14 @@ export class GlossaryTranslator {
 
 /** Translate a document using a provider. Returns summary. */
 export async function translateDocument(doc, options) {
-  const { glossary, provider, targetLang, openai, gemini, batchSize = 40, minLen = 1 } = options || {};
+  const { glossary, provider, targetLang, openai, batchSize = 40, minLen = 1 } = options || {};
   // Glossary path
   if (provider === 'glossary' || (provider == null && glossary)) {
     const gt = new GlossaryTranslator(glossary);
     return gt.translateDocument(doc);
   }
   // AI providers path: collect text nodes, batch, translate, apply
-  if (provider === 'openai' || provider === 'gemini') {
+  if (provider === 'openai') {
     const lang = targetLang || 'en';
     let changed = 0;
     // paragraphs mode (forced)
@@ -88,7 +88,7 @@ export async function translateDocument(doc, options) {
     // Batch the blocks to avoid huge single request
     for (let start = 0; start < htmls.length; start += batchSize) {
       const batch = htmls.slice(start, start + batchSize);
-      const out = await translateHtmlChunks(batch, { provider, lang, openai, gemini });
+      const out = await translateHtmlChunks(batch, { provider, lang, openai });
       for (let j = 0; j < out.length; j++) {
         const idx = start + j;
         if (blocks[idx] && typeof out[j] === 'string' && out[j] !== htmls[idx]) {
@@ -102,14 +102,9 @@ export async function translateDocument(doc, options) {
   return { changed: 0 };
 }
 
-async function translateHtmlChunks(chunks, { provider, lang, openai, gemini }) {
-  if (provider === 'openai') {
-    const { translateWithOpenAI } = await import('./ai_translate.js');
-    return translateWithOpenAI(chunks, lang, openai?.apiKey, openai?.baseUrl, openai?.model, 'html');
-  } else {
-    const { translateWithGemini } = await import('./ai_translate.js');
-    return translateWithGemini(chunks, lang, gemini?.apiKey, gemini?.model, 'html');
-  }
+async function translateHtmlChunks(chunks, { provider, lang, openai }) {
+  const { translateWithOpenAI } = await import('./ai_translate.js');
+  return translateWithOpenAI(chunks, lang, openai?.apiKey, openai?.baseUrl, openai?.model, 'html');
 }
 
 function sanitizeHtml(html) {

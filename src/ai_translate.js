@@ -46,23 +46,7 @@ export async function translateWithOpenAI(texts, targetLang, apiKey, baseUrl = '
   return normalizeOutput(out, texts);
 }
 
-export async function translateWithGemini(texts, targetLang, apiKey, model = 'gemini-2.5-flash-lite', contentType = 'text') {
-  if (!apiKey) throw new Error('Missing Gemini API key');
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-  const unit = contentType === 'html' ? 'HTML fragments' : 'sentences';
-  const prompt = `Translate the following JSON array of ${unit} to ${targetLang}. Preserve all HTML tags/attributes when present; only translate human-readable text. Return ONLY the translated JSON array.`;
-  const contents = [
-    { role: 'user', parts: [{ text: prompt + "\n\n" + JSON.stringify(texts) }] },
-  ];
-  const data = await fetchJson(url, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ contents }),
-  });
-  const text = data?.candidates?.[0]?.content?.parts?.map(p => p.text).join('')?.trim();
-  if (!text) throw new Error('Gemini: empty response');
-  const out = safeExtractJsonArray(text, texts.length);
-  return normalizeOutput(out, texts);
-}
+// Gemini provider removed
 
 function normalizeOutput(out, originalTexts) {
   // If parsing failed entirely, fall back to originals
